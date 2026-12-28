@@ -52,3 +52,19 @@ python app.py
 
 ## Security
 This server binds only to `127.0.0.1`, so it is intended for use on your own computer. Do not expose it to the public internet without adding authentication and stronger file-access controls.
+
+## macOS with Docker Desktop
+
+Start Docker Desktop and run these commands from the project directory.
+
+```sh
+docker build --platform linux/386 -t tarsier-compiler - < Dockerfile.compiler
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python app.py
+```
+
+Open http://127.0.0.1:5000. Keep Docker running during compilation.
+The IDE runs the bundled
+`workspace/trs.exe` in a disposable container with networking disabled
+and read/write access to the workspace. Only use a trusted compiler.

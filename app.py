@@ -1,4 +1,4 @@
-import os, subprocess, threading
+import os, shutil, subprocess, threading
 from pathlib import Path
 from flask import Flask, jsonify, render_template, request
 
@@ -12,6 +12,23 @@ app = Flask(__name__)
 PROJECT_DIR.mkdir(parents=True, exist_ok=True)
 
 ALLOWED_EXTENSIONS = {".txt", ".trs", ".s", ".lst", ".hex", ".asm"}
+
+def compiler_command():
+    if os.name == "nt" or TRS_EXE.suffix.lower() != ".exe":
+        return [str(TRS_EXE)]
+    if shutil.which("docker") and TRS_EXE == PROJECT_DIR / "trs.exe":
+        return [
+            "docker", "run", "--rm", "-i", "--network=none",
+            "--platform", "linux/386", "--pull=never",
+            "-v", f"{PROJECT_DIR}:/workspace", "--entrypoint", "sh",
+            "tarsier-compiler", "-c", """
+                (sleep 5; cat) | timeout "$1" script -qec '/usr/lib/wine/wine trs.exe > /tmp/log 2>&1' /dev/null >/dev/null
+                status=$?
+                cat /tmp/log
+                exit "$status"
+            """, "compiler", str(max(1, TIMEOUT - 3)),
+        ]
+    raise ValueError("Windows compiler requires the Docker setup in README.md.")
 
 def safe_path(name):
     name = (name or "").replace("\\", "/")
@@ -73,9 +90,14 @@ def compile_source():
         # The B operation in the user's current compiler produced .s, .lst and .hex.
         # If your menu asks for extra input, adjust this sequence in app.py.
         menu_input = f"L\n{source.name}\nB\nE\n"
+        command = compiler_command()
+        if command[0] == "docker":
+            menu_input = f"L\r{source.name}\rX\rB\rX\rE\r"
         with LOCK:
+            paths = [source.with_suffix(ext) for ext in (".s", ".lst", ".hex")]
+            previous = {p: p.stat().st_mtime_ns for p in paths if p.exists()}
             result = subprocess.run(
-                [str(TRS_EXE)],
+                command,
                 input=menu_input,
                 text=True,
                 cwd=str(PROJECT_DIR),
@@ -84,14 +106,11 @@ def compile_source():
                 errors="replace"
             )
 
-        outputs = {}
-        for ext in (".s", ".lst", ".hex"):
-            p = PROJECT_DIR / (source.stem + ext)
-            if p.is_file():
-                outputs[p.name] = read_text(p)
+            outputs = {p.name: read_text(p) for p in paths
+                       if p.is_file() and p.stat().st_mtime_ns != previous.get(p)}
 
         return jsonify(
-            ok=(result.returncode == 0),
+            ok=(result.returncode == 0 and len(outputs) == 3),
             returncode=result.returncode,
             stdout=result.stdout[-30000:],
             stderr=result.stderr[-10000:],

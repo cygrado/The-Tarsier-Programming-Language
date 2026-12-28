@@ -1,0 +1,6 @@
+FROM debian:bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends wine32 && rm -rf /var/lib/apt/lists/*
+ENV WINEDEBUG=-all
+RUN /usr/lib/wine/wine wineboot -i && /usr/lib/wine/wineserver -w
+WORKDIR /workspace
+ENTRYPOINT ["/usr/lib/wine/wine", "trs.exe"]
