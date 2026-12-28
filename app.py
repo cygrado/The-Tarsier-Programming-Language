@@ -113,8 +113,8 @@ def compile_source():
         return jsonify(
             ok=(result.returncode == 0 and len(outputs) == 3),
             returncode=result.returncode,
-            stdout=result.stdout[-30000:],
-            stderr=result.stderr[-10000:],
+            stdout=result.stdout,
+            stderr=result.stderr,
             outputs=outputs,
             note=("Generated output files are shown below." if outputs else
                   "No output files were detected. Check the compiler transcript. "

@@ -35,8 +35,10 @@
         <button class="out-tab selected" data-pane="console">Compiler</button>
         <button class="out-tab" data-pane="assembly">MIPS64</button>
         <button class="out-tab" data-pane="listing">Binary / HEX</button>
+        <button class="out-tab" data-pane="raw">Raw Output</button>
       </div></div>
-      <pre id="consolePane" class="pane visible">Welcome to Tarsier IDE.
+      <pre id="rawPane" class="pane"></pre>
+      <pre id="consolePane" aria-live="polite" class="pane visible">Welcome to Tarsier IDE.
 Open or create a source file to begin.</pre>
       <pre id="assemblyPane" class="pane"></pre>
       <pre id="listingPane" class="pane"></pre>
