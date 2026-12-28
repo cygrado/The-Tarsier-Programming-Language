@@ -23,15 +23,11 @@ A simple local web IDE for your existing Tarsier compiler. The browser provides 
 - MIPS64 shows the generated `.s` file.
 - Binary / HEX shows `.lst` and `.hex`.
 
-## Important compiler-menu integration note
-The current bridge assumes the console interaction is:
-```
-L
-sample_input.txt
-B
-E
-```
-This follows the menu options observed in your compiler and the fact that selecting `B` previously generated `.s`, `.lst`, and `.hex`. If your compiler asks for an additional filename, confirmation, or another menu choice, edit `menu_input` in `app.py` to match the exact prompts.
+## Compiler console
+
+Run `start_ide.bat` again after updating so pip installs pywinpty on Windows.
+The compiler interprets piped input as Tarsier source. The IDE opens a private
+terminal and sends L, the filename, X, B, X, E. Each X returns to the main menu.
 
 The IDE does not regenerate your lexer/parser. Keep using your Flex 2.5.4/YACC build:
 ```

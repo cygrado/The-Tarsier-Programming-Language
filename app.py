@@ -1,4 +1,4 @@
-import os, shutil, subprocess, threading
+import os, shutil, subprocess, sys, threading
 from pathlib import Path
 from flask import Flask, jsonify, render_template, request
 
@@ -14,7 +14,9 @@ PROJECT_DIR.mkdir(parents=True, exist_ok=True)
 ALLOWED_EXTENSIONS = {".txt", ".trs", ".s", ".lst", ".hex", ".asm"}
 
 def compiler_command():
-    if os.name == "nt" or TRS_EXE.suffix.lower() != ".exe":
+    if os.name == "nt":
+        return [sys.executable, str(BASE / "windows_compiler.py"), str(TRS_EXE)]
+    if TRS_EXE.suffix.lower() != ".exe":
         return [str(TRS_EXE)]
     if shutil.which("docker") and TRS_EXE == PROJECT_DIR / "trs.exe":
         return [
@@ -86,20 +88,19 @@ def compile_source():
         if not TRS_EXE.is_file():
             return jsonify(error=f"Compiler not found: {TRS_EXE}. Set TARSIER_EXE or copy trs.exe into workspace."), 400
 
-        # Existing Tarsier console menu: L = Load a file, B = binary/hex conversion.
-        # The B operation in the user's current compiler produced .s, .lst and .hex.
-        # If your menu asks for extra input, adjust this sequence in app.py.
-        menu_input = f"L\n{source.name}\nB\nE\n"
+        # Redirected stdin selects source mode. The console needs X after each view.
         command = compiler_command()
-        if command[0] == "docker":
+        if os.name == "nt" or command[0] == "docker":
             menu_input = f"L\r{source.name}\rX\rB\rX\rE\r"
+        else:
+            menu_input = f"L\n{source.name}\nB\nE\n"
         with LOCK:
             paths = [source.with_suffix(ext) for ext in (".s", ".lst", ".hex")]
             previous = {p: p.stat().st_mtime_ns for p in paths if p.exists()}
             result = subprocess.run(
                 command,
                 input=menu_input,
-                text=True,
+                encoding="utf-8",
                 cwd=str(PROJECT_DIR),
                 capture_output=True,
                 timeout=TIMEOUT,
