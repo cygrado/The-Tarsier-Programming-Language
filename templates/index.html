@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Tarsier Language IDE</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">T</span><div><strong>Tarsier IDE</strong><small>Language Development Environment</small></div></div>
+  <div class="actions">
+    <button class="secondary" id="newBtn">New</button>
+    <button class="secondary" id="openBtn">Open</button>
+    <button class="secondary" id="saveBtn">Save</button>
+    <button class="primary" id="compileBtn">▶ Compile & Convert</button>
+  </div>
+</header>
+<main>
+  <aside class="sidebar">
+    <div class="side-title">EXPLORER <button id="refreshBtn" title="Refresh">↻</button></div>
+    <div id="fileList" class="file-list"></div>
+    <div class="side-note">Workspace files<br><small>.txt · .trs · .s · .lst · .hex</small></div>
+  </aside>
+  <section class="workspace">
+    <div class="tabbar"><span class="tab active" id="activeTab">sample_input.txt</span><span class="save-state" id="saveState">Unsaved changes</span></div>
+    <div class="editor-wrap">
+      <div class="line-numbers" id="lineNumbers">1</div>
+      <textarea id="editor" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-label="Tarsier source editor">// Write your Tarsier source code here
+// Save as sample_input.txt, then click Compile & Convert.
+</textarea>
+    </div>
+    <section class="output">
+      <div class="output-head"><strong>OUTPUT</strong><div class="output-tabs">
+        <button class="out-tab selected" data-pane="console">Compiler</button>
+        <button class="out-tab" data-pane="assembly">MIPS64</button>
+        <button class="out-tab" data-pane="listing">Binary / HEX</button>
+      </div></div>
+      <pre id="consolePane" class="pane visible">Welcome to Tarsier IDE.
+Open or create a source file to begin.</pre>
+      <pre id="assemblyPane" class="pane"></pre>
+      <pre id="listingPane" class="pane"></pre>
+    </section>
+  </section>
+</main>
+<footer><span id="status">Ready</span><span>Local workspace · Flex 2.5.4 / YACC compiler</span></footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+// Tarsier sample input
+ihap x = 0;
+
+sugod() {
+    ihap a = 1;
+    ihap b = 2;
+}
